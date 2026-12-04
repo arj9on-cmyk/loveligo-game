@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 صانع الجداول الاحترافي</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI','Cairo',Tahoma,sans-serif;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  min-height:100vh;padding:20px;color:#333;
+}
+.container{max-width:1400px;margin:0 auto}
+
+.header{
+  background:#fff;border-radius:20px;padding:25px;
+  box-shadow:0 10px 40px rgba(0,0,0,.15);margin-bottom:20px;
+  text-align:center;
+}
+.header h1{
+  font-size:32px;font-weight:900;
+  background:linear-gradient(90deg,#667eea,#764ba2);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:8px;
+}
+.header p{color:#666;font-size:15px}
+
+.main-layout{display:grid;grid-template-columns:320px 1fr;gap:20px}
+@media(max-width:900px){.main-layout{grid-template-columns:1fr}}
+
+.sidebar{
+  background:#fff;border-radius:20px;padding:20px;
+  box-shadow:0 10px 40px rgba(0,0,0,.15);
+  height:fit-content;position:sticky;top:20px;
+}
+.sidebar h3{
+  font-size:16px;font-weight:800;color:#667eea;
+  margin-bottom:12px;padding-bottom:8px;
+  border-bottom:2px solid #f0f0f0;
+  display:flex;align-items:center;gap:8px;
+}
+.control-group{margin-bottom:16px}
+.control-group label{
+  display:block;font-size:13px;font-weight:700;
+  color:#555;margin-bottom:6px;
+}
+.control-group input,.control-group select{
+  width:100%;padding:10px;border:2px solid #e0e0e0;
+  border-radius:10px;font-size:14px;font-family:inherit;
+  transition:.2s;
+}
+.control-group input:focus,.control-group select:focus{
+  outline:none;border-color:#667eea;
+}
+.control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.btn{
+  width:100%;padding:12px;border:none;border-radius:10px;
+  font-weight:800;font-size:14px;cursor:pointer;
+  font-family:inherit;transition:.3s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:8px;
+}
+.btn-primary{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(102,126,234,.4)}
+.btn-success{background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff}
+.btn-success:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(17,153,142,.4)}
+.btn-danger{background:linear-gradient(135deg,#eb3349,#f45c43);color:#fff}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(235,51,73,.4)}
+.btn-warning{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff}
+.btn-warning:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(240,147,251,.4)}
+.btn-info{background:linear-gradient(135deg,#4facfe,#00f2fe);color:#fff}
+.btn-info:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,172,254,.4)}
+
+.templates{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.template-btn{
+  padding:8px;border:2px solid #e0e0e0;border-radius:8px;
+  background:#fff;cursor:pointer;font-size:11px;font-weight:700;
+  font-family:inherit;transition:.2s;text-align:center;
+}
+.template-btn:hover{border-color:#667eea;background:#f8f9ff}
+
+.table-area{
+  background:#fff;border-radius:20px;padding:25px;
+  box-shadow:0 10px 40px rgba(0,0,0,.15);
+  overflow-x:auto;
+}
+.table-toolbar{
+  display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;
+  padding-bottom:15px;border-bottom:2px solid #f0f0f0;
+}
+.tool-btn{
+  padding:8px 14px;border:2px solid #e0e0e0;border-radius:8px;
+  background:#fff;cursor:pointer;font-size:12px;font-weight:700;
+  font-family:inherit;transition:.2s;
+}
+.tool-btn:hover{border-color:#667eea;background:#f8f9ff}
+
+.table-wrapper{
+  background:#fff;padding:30px;border-radius:12px;
+  min-height:400px;border:2px dashed #e0e0e0;
+}
+.table-title{
+  text-align:center;font-size:24px;font-weight:900;
+  color:#333;margin-bottom:15px;padding:10px;
+  border-bottom:3px double #667eea;
+  cursor:text;
+}
+.table-title:focus{outline:2px solid #667eea;outline-offset:2px}
+
+.custom-table{
+  width:100%;border-collapse:collapse;
+  font-family:'Segoe UI','Cairo',sans-serif;
+}
+.custom-table th,.custom-table td{
+  border:2px solid #333;padding:12px;
+  text-align:center;vertical-align:middle;
+  font-size:14px;min-width:80px;
+  transition:all .2s;
+  cursor:text;
+}
+.custom-table th{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;font-weight:800;
+}
+.custom-table td{background:#fff}
+.custom-table tr:nth-child(even) td{background:#f8f9ff}
+.custom-table td:focus,.custom-table th:focus{
+  outline:2px solid #667eea;outline-offset:-2px;
+  background:#fff3cd !important;
+}
+.custom-table td:hover,.custom-table th:hover{
+  background:#e3f2fd;
+}
+
+.color-input{
+  width:50px;height:35px;border:2px solid #e0e0e0;
+  border-radius:8px;cursor:pointer;padding:2px;
+}
+
+.footer{
+  text-align:center;padding:20px;color:#fff;
+  font-size:13px;margin-top:20px;
+}
+
+.edit-hint{
+  background:#fff3cd;border:1px solid #ffc107;
+  border-radius:8px;padding:10px;margin-bottom:15px;
+  font-size:13px;color:#856404;text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>📊 صانع الجداول الاحترافي</h1>
+    <p>أنشئ جداول مخصصة بالعربية واحفظها كصور عالية الجودة</p>
+  </div>
+
+  <div class="main-layout">
+
+    <div class="sidebar">
+      <h3>⚙️ إعدادات الجدول</h3>
+      
+      <div class="control-group">
+        <label>📝 عنوان الجدول</label>
+        <input type="text" id="tableTitle" value="جدول الغيابات" placeholder="أدخل العنوان">
+      </div>
+
+      <div class="control-row">
+        <div class="control-group">
+          <label>📏 عدد الأعمدة</label>
+          <input type="number" id="colCount" value="6" min="1" max="20">
+        </div>
+        <div class="control-group">
+          <label>📐 عدد الصفوف</label>
+          <input type="number" id="rowCount" value="10" min="1" max="100">
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-group">
+          <label>↔️ عرض العمود (px)</label>
+          <input type="number" id="colWidth" value="120" min="50" max="500">
+        </div>
+        <div class="control-group">
+          <label>↕️ ارتفاع الصف (px)</label>
+          <input type="number" id="rowHeight" value="45" min="20" max="200">
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>🔤 حجم الخط</label>
+        <input type="number" id="fontSize" value="14" min="10" max="30">
+      </div>
+
+      <div class="control-row">
+        <div class="control-group">
+          <label>🎨 لون الرأس</label>
+          <input type="color" id="headerColor" class="color-input" value="#667eea">
+        </div>
+        <div class="control-group">
+          <label>🖼️ لون الخلفية</label>
+          <input type="color" id="bgColor" class="color-input" value="#ffffff">
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>📋 قوالب جاهزة</label>
+        <div class="templates">
+          <button class="template-btn" onclick="loadTemplate('attendance')">📋 غيابات</button>
+          <button class="template-btn" onclick="loadTemplate('grades')">📊 درجات</button>
+          <button class="template-btn" onclick="loadTemplate('schedule')">📅 جدول</button>
+          <button class="template-btn" onclick="loadTemplate('employees')">👥 موظفين</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="generateTable()">🔄 إنشاء/تحديث الجدول</button>
+      <button class="btn btn-success" onclick="saveAsImage()">💾 حفظ كصورة PNG</button>
+      <button class="btn btn-info" onclick="saveAsJPG()">🖼️ حفظ كصورة JPG</button>
+      <button class="btn btn-warning" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn btn-danger" onclick="clearTable()">🗑️ مسح المحتوى</button>
+    </div>
+
+    <div class="table-area">
+      <div class="table-toolbar">
+        <button class="tool-btn" onclick="addRow()">➕ إضافة صف</button>
+        <button class="tool-btn" onclick="deleteRow()">➖ حذف آخر صف</button>
+        <button class="tool-btn" onclick="addCol()">➕ إضافة عمود</button>
+        <button class="tool-btn" onclick="deleteCol()">➖ حذف آخر عمود</button>
+        <button class="tool-btn" onclick="fillSample()">📝 تعبئة تجريبية</button>
+        <button class="tool-btn" onclick="toggleHeader()">🔲 إظهار/إخفاء الرأس</button>
+      </div>
+
+      <div class="edit-hint">
+        💡 <b>اضغط مباشرة على أي خلية</b> لبدء الكتابة والتعديل - يمكنك إضافة أسماء، أوقات، أسعار، خصومات، وأي بيانات أخرى
+      </div>
+
+      <div class="table-wrapper" id="tableWrapper">
+        <div class="table-title" id="tableTitleDisplay" contenteditable="true">جدول الغيابات</div>
+        <table class="custom-table" id="customTable"></table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    صُنع بـ ❤️ — جميع البيانات تُحفظ محلياً في متصفحك
+  </div>
+
+</div>
+
+<script>
+let showHeader = true;
+
+// ===== تهيئة الجدول عند تحميل الصفحة =====
+window.onload = function(){
+  generateTable();
+  
+  // تحديث العنوان مباشرة
+  document.getElementById('tableTitle').addEventListener('input', function(e){
+    document.getElementById('tableTitleDisplay').textContent = e.target.value;
+  });
+  
+  // تحديث الألوان مباشرة
+  document.getElementById('headerColor').addEventListener('input', function(e){
+    document.querySelectorAll('.custom-table th').forEach(function(th){
+      th.style.background = e.target.value;
+    });
+  });
+  
+  document.getElementById('bgColor').addEventListener('input', function(e){
+    document.getElementById('tableWrapper').style.background = e.target.value;
+  });
+  
+  document.getElementById('fontSize').addEventListener('input', function(e){
+    document.querySelectorAll('.custom-table td, .custom-table th').forEach(function(cell){
+      cell.style.fontSize = e.target.value + 'px';
+    });
+  });
+};
+
+// ===== إنشاء الجدول =====
+function generateTable(){
+  var cols = parseInt(document.getElementById('colCount').value) || 6;
+  var rows = parseInt(document.getElementById('rowCount').value) || 10;
+  var colWidth = document.getElementById('colWidth').value || 120;
+  var rowHeight = document.getElementById('rowHeight').value || 45;
+  var headerColor = document.getElementById('headerColor').value || '#667eea';
+  var fontSize = document.getElementById('fontSize').value || 14;
+  
+  var table = document.getElementById('customTable');
+  table.innerHTML = '';
+  
+  // صف العناوين
+  if(showHeader){
+    var thead = document.createElement('tr');
+    for(var i=0; i<cols; i++){
+      var th = document.createElement('th');
+      th.contentEditable = true;
+      th.textContent = 'عنوان ' + (i+1);
+      th.style.background = headerColor;
+      th.style.minWidth = colWidth + 'px';
+      th.style.height = rowHeight + 'px';
+      th.style.fontSize = fontSize + 'px';
+      thead.appendChild(th);
+    }
+    table.appendChild(thead);
+  }
+  
+  // صفوف البيانات
+  for(var i=0; i<rows; i++){
+    var tr = document.createElement('tr');
+    for(var j=0; j<cols; j++){
+      var td = document.createElement('td');
+      td.contentEditable = true;
+      td.style.minWidth = colWidth + 'px';
+      td.style.height = rowHeight + 'px';
+      td.style.fontSize = fontSize + 'px';
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+  
+  // رسالة تأكيد
+  showNotification('✅ تم إنشاء الجدول بنجاح! اضغط على أي خلية للتعديل');
+}
+
+// ===== إشعار مؤقت =====
+function showNotification(message){
+  var notif = document.createElement('div');
+  notif.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#4caf50;color:#fff;padding:15px 30px;border-radius:10px;font-weight:bold;z-index:1000;box-shadow:0 5px 20px rgba(0,0,0,.3);animation:slideDown .3s';
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  
+  setTimeout(function(){
+    notif.style.animation = 'slideUp .3s';
+    setTimeout(function(){ notif.remove(); }, 300);
+  }, 2000);
+}
+
+// ===== إضافة/حذف صفوف وأعمدة =====
+function addRow(){
+  var table = document.getElementById('customTable');
+  var cols = table.rows[0] ? table.rows[0].cells.length : 6;
+  var rowHeight = document.getElementById('rowHeight').value || 45;
+  var colWidth = document.getElementById('colWidth').value || 120;
+  var fontSize = document.getElementById('fontSize').value || 14;
+  
+  var tr = document.createElement('tr');
+  for(var i=0; i<cols; i++){
+    var td = document.createElement('td');
+    td.contentEditable = true;
+    td.style.minWidth = colWidth + 'px';
+    td.style.height = rowHeight + 'px';
+    td.style.fontSize = fontSize + 'px';
+    tr.appendChild(td);
+  }
+  table.appendChild(tr);
+  showNotification('➕ تم إضافة صف جديد');
+}
+
+function deleteRow(){
+  var table = document.getElementById('customTable');
+  if(table.rows.length > 1){
+    table.deleteRow(table.rows.length - 1);
+    showNotification('➖ تم حذف آخر صف');
+  } else {
+    alert('⚠️ لا يمكن حذف الصف الوحيد');
+  }
+}
+
+function addCol(){
+  var table = document.getElementById('customTable');
+  var colWidth = document.getElementById('colWidth').value || 120;
+  var rowHeight = document.getElementById('rowHeight').value || 45;
+  var fontSize = document.getElementById('fontSize').value || 14;
+  var headerColor = document.getElementById('headerColor').value || '#667eea';
+  
+  for(var i=0; i<table.rows.length; i++){
+    var cell;
+    if(i===0 && showHeader){
+      cell = document.createElement('th');
+      cell.textContent = 'عنوان ' + (table.rows[0].cells.length + 1);
+      cell.style.background = headerColor;
+    } else {
+      cell = document.createElement('td');
+    }
+    cell.contentEditable = true;
+    cell.style.minWidth = colWidth + 'px';
+    cell.style.height = rowHeight + 'px';
+    cell.style.fontSize = fontSize + 'px';
+    table.rows[i].appendChild(cell);
+  }
+  showNotification('➕ تم إضافة عمود جديد');
+}
+
+function deleteCol(){
+  var table = document.getElementById('customTable');
+  if(table.rows[0].cells.length > 1){
+    for(var i=0; i<table.rows.length; i++){
+      table.rows[i].deleteCell(table.rows[i].cells.length - 1);
+    }
+    showNotification('➖ تم حذف آخر عمود');
+  } else {
+    alert('⚠️ لا يمكن حذف العمود الوحيد');
+  }
+}
+
+function toggleHeader(){
+  showHeader = !showHeader;
+  generateTable();
+  showNotification(showHeader ? '🔲 تم إظهار صف العناوين' : '🔲 تم إخفاء صف العناوين');
+}
+
+// ===== القوالب =====
+function loadTemplate(type){
+  var title = document.getElementById('tableTitle');
+  var cols = document.getElementById('colCount');
+  var rows = document.getElementById('rowCount');
+  
+  if(type === 'attendance'){
+    title.value = 'جدول الغيابات والحضور';
+    cols.value = 7;
+    rows.value = 30;
+    generateTable();
+    setTimeout(function(){
+      var headers = ['م','اسم الطالب','1','2','3','4','5'];
+      var table = document.getElementById('customTable');
+      if(table.rows[0]){
+        for(var i=0; i<headers.length && i<table.rows[0].cells.length; i++){
+          table.rows[0].cells[i].textContent = headers[i];
+        }
+      }
+    }, 100);
+  } else if(type === 'grades'){
+    title.value = 'جدول الدرجات';
+    cols.value = 6;
+    rows.value = 25;
+    generateTable();
+    setTimeout(function(){
+      var headers = ['م','اسم الطالب','الواجب','الاختبار','المشاركة','المجموع'];
+      var table = document.getElementById('customTable');
+      if(table.rows[0]){
+        for(var i=0; i<headers.length && i<table.rows[0].cells.length; i++){
+          table.rows[0].cells[i].textContent = headers[i];
+        }
+      }
+    }, 100);
+  } else if(type === 'schedule'){
+    title.value = 'الجدول الأسبوعي';
+    cols.value = 6;
+    rows.value = 7;
+    generateTable();
+    setTimeout(function(){
+      var headers = ['الوقت','السبت','الأحد','الاثنين','الثلاثاء','الأربعاء'];
+      var table = document.getElementById('customTable');
+      if(table.rows[0]){
+        for(var i=0; i<headers.length && i<table.rows[0].cells.length; i++){
+          table.rows[0].cells[i].textContent = headers[i];
+        }
+      }
+      var times = ['8:00-9:00','9:00-10:00','10:00-11:00','11:00-12:00','12:00-1:00','1:00-2:00','2:00-3:00'];
+      for(var i=1; i<table.rows.length && i<=times.length; i++){
+        table.rows[i].cells[0].textContent = times[i-1];
+      }
+    }, 100);
+  } else if(type === 'employees'){
+    title.value = 'جدول الموظفين';
+    cols.value = 7;
+    rows.value = 20;
+    generateTable();
+    setTimeout(function(){
+      var headers = ['م','الاسم','المنصب','القسم','تاريخ التعيين','الراتب','ملاحظات'];
+      var table = document.getElementById('customTable');
+      if(table.rows[0]){
+        for(var i=0; i<headers.length && i<table.rows[0].cells.length; i++){
+          table.rows[0].cells[i].textContent = headers[i];
+        }
+      }
+    }, 100);
+  }
+  showNotification('✅ تم تحميل القالب بنجاح');
+}
+
+// ===== تعبئة تجريبية =====
+function fillSample(){
+  var table = document.getElementById('customTable');
+  var names = ['أحمد محمد','فاطمة علي','خالد حسن','نورة سعد','عبدالله عمر','سارة أحمد','محمد عبدالله'];
+  
+  for(var i=1; i<table.rows.length; i++){
+    if(table.rows[i].cells[0]){
+      table.rows[i].cells[0].textContent = i;
+    }
+    if(table.rows[i].cells[1] && names[i-1]){
+      table.rows[i].cells[1].textContent = names[(i-1) % names.length];
+    }
+    // إضافة بيانات عشوائية للأعمدة الأخرى
+    for(var j=2; j<table.rows[i].cells.length; j++){
+      if(Math.random() > 0.3){
+        table.rows[i].cells[j].textContent = Math.floor(Math.random() * 100);
+      }
+    }
+  }
+  showNotification('📝 تم تعبئة بيانات تجريبية');
+}
+
+// ===== مسح المحتوى =====
+function clearTable(){
+  if(confirm('⚠️ هل تريد مسح كل محتوى الجدول؟')){
+    var table = document.getElementById('customTable');
+    for(var i=1; i<table.rows.length; i++){
+      for(var j=0; j<table.rows[i].cells.length; j++){
+        table.rows[i].cells[j].textContent = '';
+      }
+    }
+    showNotification('🗑️ تم مسح محتوى الجدول');
+  }
+}
+
+// ===== حفظ كصورة =====
+async function saveAsImage(){
+  var wrapper = document.getElementById('tableWrapper');
+  
+  try{
+    var canvas = await html2canvas(wrapper, {
+      scale: 2,
+      backgroundColor: null,
+      logging: false,
+      useCORS: true
+    });
+    
+    var link = document.createElement('a');
+    link.download = 'جدول_' + Date.now() + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    
+    showNotification('✅ تم حفظ الجدول كصورة PNG');
+  } catch(e){
+    alert('❌ حدث خطأ: ' + e.message);
+  }
+}
+
+async function saveAsJPG(){
+  var wrapper = document.getElementById('tableWrapper');
+  
+  try{
+    var canvas = await html2canvas(wrapper, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      logging: false,
+      useCORS: true
+    });
+    
+    var link = document.createElement('a');
+    link.download = 'جدول_' + Date.now() + '.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 0.95);
+    link.click();
+    
+    showNotification('✅ تم حفظ الجدول كصورة JPG');
+  } catch(e){
+    alert('❌ حدث خطأ: ' + e.message);
+  }
+}
+
+// إضافة أنيميشن للإشعارات
+var style = document.createElement('style');
+style.textContent = '@keyframes slideDown{from{transform:translate(-50%,-100px);opacity:0}to{transform:translate(-50%,0);opacity:1}}@keyframes slideUp{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-100px);opacity:0}}';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
